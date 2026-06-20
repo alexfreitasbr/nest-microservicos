@@ -1,0 +1,9 @@
+[submodule "nest-ms-client-gateway"]
+	path = nest-ms-client-gateway
+	url = https://github.com/alexfreitasbr/client-gateway.git
+[submodule "nest-ms-products"]
+	path = nest-ms-products
+	url = https://github.com/alexfreitasbr/nest-ms-products.git
+[submodule "nest-ms-orders"]
+	path = nest-ms-orders
+	url = https://github.com/alexfreitasbr/nest-ms-orders.git

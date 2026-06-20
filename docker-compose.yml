@@ -1,0 +1,27 @@
+services:
+  nats-server:
+    image: nats:latest
+    ports:
+      - "8222:8222"
+  client-gateway:
+    build: ./nest-ms-client-gateway
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./nest-ms-client-gateway:/src:usr/src/app/src
+    command: npm run start:dev
+    environment:
+      - PORT=3000
+      - NATS_SERVERS=nats://nats-server:4222
+
+  products-ms:
+    build: ./nest-ms-products
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./nest-ms-products:/src:usr/src/app/src
+    command: npm run start:dev
+    environment:
+      - PORT=3001
+      - NATS_SERVERS=nats://nats-server:4222
+      - DATABASE_URL=file:./dev.db
