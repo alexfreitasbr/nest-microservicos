@@ -2,26 +2,54 @@ services:
   nats-server:
     image: nats:latest
     ports:
-      - "8222:8222"
+      - ${NATS_SERVERS_8222}:8222
   client-gateway:
     build: ./nest-ms-client-gateway
     ports:
-      - "3000:3000"
+      - ${CLIENT_GATEWAY_PORT}:3000
     volumes:
       - ./nest-ms-client-gateway:/src:usr/src/app/src
     command: npm run start:dev
     environment:
-      - PORT=3000
-      - NATS_SERVERS=nats://nats-server:4222
+      - PORT=${CLIENT_GATEWAY_PORT}
+      - NATS_SERVERS=${NATS_SERVERS}
 
   products-ms:
     build: ./nest-ms-products
     ports:
-      - "3001:3001"
+      - ${PRODUCTS_MS_PORT}:3001
     volumes:
       - ./nest-ms-products:/src:usr/src/app/src
     command: npm run start:dev
     environment:
-      - PORT=3001
-      - NATS_SERVERS=nats://nats-server:4222
-      - DATABASE_URL=file:./dev.db
+      - PORT=${PRODUCTS_MS_PORT}
+      - NATS_SERVERS=${NATS_SERVERS}
+      - DATABASE_URL=${PRODUCTS_DATABASE_URL}
+
+  
+  orders-ms:
+    depends_on:
+      - orders-db
+    build: ./nest-ms-orders
+    ports:
+      - ${ORDERS_MS_PORT}:3002
+    volumes:
+      - ./nest-ms-orders:/src:usr/src/app/src
+    command: npm run start:dev
+    environment:
+      - PORT=${ORDERS_MS_PORT}
+      - DATABASE_URL=${ORDERS_DATABASE_URL}
+      - NATS_SERVERS=${NATS_SERVERS}
+
+  orders-db:
+    container_name: orders_database
+    image: postgres:16.2
+    restart: always
+    volumes:
+      - ./orders-ms/postgres:/var/lib/postgresql/data
+    ports:
+      - ${ORDERS_DB_PORT}:5432
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
